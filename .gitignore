@@ -1,0 +1,42 @@
+# ── Dependencies ───────────────────────────────────────────────
+node_modules/
+
+# ── Build output ────────────────────────────────────────────────
+dist/
+out/
+build/
+*.tsbuildinfo
+*.js.map
+*.d.ts.map
+
+# ── Environment / secrets ────────────────────────────────────────
+.env
+.env.*
+!.env.example
+
+# ── Test / coverage ─────────────────────────────────────────────
+coverage/
+
+# ── Logs ────────────────────────────────────────────────────────
+*.log
+logs/
+npm-debug.log*
+pnpm-debug.log*
+
+# ── OS artifacts ─────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Editor / IDE ─────────────────────────────────────────────────
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.swp
+*.swo
+
+# ── Misc ─────────────────────────────────────────────────────────
+tmp/
+temp/
+.cache/
