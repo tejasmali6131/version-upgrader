@@ -200,7 +200,7 @@ export async function runSubProjectBaseline(
 
 // ─── Helpers ──────────────────────────────────────────────────
 
-function getInstallCommand(pm: PackageManager): string {
+export function getInstallCommand(pm: PackageManager): string {
   switch (pm) {
     case "pnpm":
       return "pnpm install --frozen-lockfile";
@@ -213,7 +213,7 @@ function getInstallCommand(pm: PackageManager): string {
  * Detect the test command from package.json scripts.
  * Looks for `test` script; falls back to common patterns.
  */
-async function detectTestCommand(repoPath: string, pm: PackageManager): Promise<string | null> {
+export async function detectTestCommand(repoPath: string, pm: PackageManager): Promise<string | null> {
   try {
     const raw = await readFile(path.join(repoPath, "package.json"), "utf-8");
     const pkg = JSON.parse(raw) as { scripts?: Record<string, string> };
@@ -262,7 +262,7 @@ async function detectNodeVersion(repoPath: string): Promise<string | undefined> 
  * (e.g., react-scripts test will run once and exit instead of
  * entering watch mode).
  */
-async function runCommand(
+export async function runCommand(
   command: string,
   cwd: string,
   timeoutMs: number,
@@ -300,7 +300,7 @@ async function runCommand(
   };
 }
 
-function truncate(str: string, maxLen: number): string {
+export function truncate(str: string, maxLen: number): string {
   if (str.length <= maxLen) return str;
   return str.slice(0, maxLen) + `... [truncated, ${str.length} chars total]`;
 }

@@ -69,7 +69,7 @@ describe("discoverSubProjects", () => {
 
   it("discovers nested sub-projects (e.g. planning-poker/backend)", async () => {
     await writePkgJson(tmpDir);
-    await writePkgJson(path.join(tmpDir, "app"), { name: "app" });
+    await writePkgJson(path.join(tmpDir, "app"), { name: "app", dependencies: { concurrently: "^8.0.0" } });
     await writePkgJson(path.join(tmpDir, "app", "backend"), {
       name: "app-backend",
       scripts: { test: "jest" },
@@ -113,11 +113,11 @@ describe("discoverSubProjects", () => {
     await writePkgJson(tmpDir);
 
     // npm sub-project (has package-lock.json)
-    await writePkgJson(path.join(tmpDir, "api"), { name: "api" });
+    await writePkgJson(path.join(tmpDir, "api"), { name: "api", dependencies: { express: "^4.0.0" } });
     await touchFile(path.join(tmpDir, "api", "package-lock.json"));
 
     // pnpm sub-project (has pnpm-lock.yaml)
-    await writePkgJson(path.join(tmpDir, "web"), { name: "web" });
+    await writePkgJson(path.join(tmpDir, "web"), { name: "web", dependencies: { react: "^19.0.0" } });
     await touchFile(path.join(tmpDir, "web", "pnpm-lock.yaml"));
 
     const results = await discoverSubProjects(tmpDir);
@@ -134,6 +134,7 @@ describe("discoverSubProjects", () => {
     await writePkgJson(path.join(tmpDir, "lib"), {
       name: "lib",
       scripts: { test: 'echo "Error: no test specified" && exit 1' },
+      dependencies: { lodash: "^4.0.0" },
     });
 
     const results = await discoverSubProjects(tmpDir);
@@ -143,9 +144,9 @@ describe("discoverSubProjects", () => {
 
   it("sorts results by depth then alphabetically", async () => {
     await writePkgJson(tmpDir);
-    await writePkgJson(path.join(tmpDir, "z-pkg"), { name: "z" });
-    await writePkgJson(path.join(tmpDir, "a-pkg"), { name: "a" });
-    await writePkgJson(path.join(tmpDir, "a-pkg", "nested"), { name: "nested" });
+    await writePkgJson(path.join(tmpDir, "z-pkg"), { name: "z", dependencies: { a: "1.0.0" } });
+    await writePkgJson(path.join(tmpDir, "a-pkg"), { name: "a", dependencies: { b: "1.0.0" } });
+    await writePkgJson(path.join(tmpDir, "a-pkg", "nested"), { name: "nested", dependencies: { c: "1.0.0" } });
 
     const results = await discoverSubProjects(tmpDir);
     const paths = results.map((r) => r.relativePath);

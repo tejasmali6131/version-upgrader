@@ -15,6 +15,11 @@ const SKIP_DIRS = new Set([
   ".git",
   ".vscode",
   ".idea",
+  ".vite",
+  ".cache",
+  ".turbo",
+  ".parcel-cache",
+  ".svelte-kit",
   "dist",
   "build",
   "out",
@@ -74,6 +79,8 @@ async function walkDir(
   for (const entry of entries) {
     if (!entry.isDirectory()) continue;
     if (SKIP_DIRS.has(entry.name)) continue;
+    // Skip all hidden/dot directories not explicitly listed (e.g. .vite, .cache)
+    if (entry.name.startsWith(".")) continue;
 
     const subDir = path.join(dir, entry.name);
     const pkgPath = path.join(subDir, "package.json");
@@ -81,14 +88,22 @@ async function walkDir(
     if (await fileExists(pkgPath)) {
       const subProject = await analyzeSubProject(subDir, repoRoot, pkgPath);
       if (subProject) {
-        results.push(subProject);
-        log.debug("Found sub-project", {
-          path: subProject.relativePath,
-          name: subProject.name,
-          pm: subProject.pm,
-          hasTests: subProject.hasTests,
-          depCount: subProject.depCount,
-        });
+        // Skip directories with no dependencies and no scripts — not real projects
+        // (e.g. auto-generated package.json in cache/temp directories)
+        if (subProject.depCount === 0 && !subProject.hasTests && !subProject.hasBuild) {
+          log.debug("Skipping empty sub-project (no deps, no scripts)", {
+            path: subProject.relativePath,
+          });
+        } else {
+          results.push(subProject);
+          log.debug("Found sub-project", {
+            path: subProject.relativePath,
+            name: subProject.name,
+            pm: subProject.pm,
+            hasTests: subProject.hasTests,
+            depCount: subProject.depCount,
+          });
+        }
       }
     }
 

@@ -74,6 +74,52 @@ export interface ScanResult {
   subProjects: SubProjectBaselineResult[];
 }
 
+// ─── Phase 2: Outdated Detection & Upgrade Loop ──────────────
+
+/** A single outdated package from `npm outdated --json`. */
+export interface OutdatedPackage {
+  /** Package name (e.g. "express"). */
+  name: string;
+  /** Currently installed version. */
+  current: string;
+  /** Wanted version (max satisfying the semver range in package.json). */
+  wanted: string;
+  /** Latest version published to the registry. */
+  latest: string;
+  /** Whether it's a regular or dev dependency. */
+  type: "dependency" | "devDependency";
+  /** The directory this package belongs to (absolute path). */
+  projectPath: string;
+}
+
+/** Result of a single upgrade attempt. */
+export interface UpgradeAttempt {
+  /** The package that was upgraded. */
+  package: OutdatedPackage;
+  /** The version we tried to upgrade to. */
+  targetVersion: string;
+  /** Whether the upgrade succeeded (install + tests pass). */
+  success: boolean;
+  /** If failed, the reason. */
+  failureReason?: string;
+  /** Duration of the test run, if tests ran. */
+  testDurationMs?: number;
+  /** Duration of the install. */
+  installDurationMs?: number;
+}
+
+/** Full report from an upgrade run. */
+export interface UpgradeReport {
+  /** Successfully upgraded packages. */
+  upgraded: UpgradeAttempt[];
+  /** Packages that failed upgrade (reverted). */
+  failed: UpgradeAttempt[];
+  /** Packages excluded by config. */
+  skipped: string[];
+  /** Total duration of the upgrade run in ms. */
+  durationMs: number;
+}
+
 /** Top-level run configuration — validated with Zod at startup. */
 export interface DepshieldConfig {
   /** Absolute path to the target repository root. */
